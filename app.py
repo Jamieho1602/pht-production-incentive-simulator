@@ -90,7 +90,8 @@ with demo:
                 ))
         safety = st.selectbox("Monthly safety reward (RM)", [50, 40, 30, 20, 0])
         attendance = st.selectbox("Months qualifying for attendance reward", [3, 2, 1, 0])
-        pool = st.selectbox("Pool (months of basic pay)", [0.25, 0.35, 0.5, 1.0], index=2)
+        pool_options = [0.25, 0.35] + [step / 4 for step in range(2, 17)]
+        pool = st.selectbox("Pool (months of basic pay)", pool_options, index=2)
         st.caption("The selected safety reward applies to all three months.")
 
     awards, productivity, quality_awards, prod_tier, quality_tiers = payout(
