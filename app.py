@@ -6,21 +6,21 @@ import streamlit as st
 
 TEAMS = {
     "Production": {
-        "salary": 2018, "limits": [145, 150, 155, 158, 160],
+        "salary": 2050, "limits": [145, 150, 155, 158, 160],
         "quality": ["Rework hours per converted unit"],
         "quality_limits": [0.10, 0.20, 0.30, 0.40],
         "history": [(164.37, [0.396]), (152.84, [0.876]),
                     (148.82, [0.161]), (149.12, [0.222])],
     },
     "QC": {
-        "salary": 2384, "limits": [11.9, 12.4, 12.9, 13.4, 13.9],
+        "salary": 2050, "limits": [11.9, 12.4, 12.9, 13.4, 13.9],
         "quality": ["IQC escape rate (%)", "OQC escape rate (%)"],
         "quality_limits": [0.50, 1.00, 1.50, 2.00],
         "history": [(12.19, [0, 0]), (11.39, [0, 0.57]),
                     (13.20, [0, 4.09]), (13.96, [1.10, 0])],
     },
     "Store": {
-        "salary": 1988, "limits": [9, 9.5, 10, 10.5, 11],
+        "salary": 2050, "limits": [9, 9.5, 10, 10.5, 11],
         "quality": ["Packing accuracy (%)", "Goods receipt (GRN) accuracy (%)"],
         "quality_limits": [99.9, 97, 95, 90],
         "history": [(17.01, []), (13.15, []), (9.48, []), (8.98, [])],
@@ -181,7 +181,7 @@ def gauge(tier, hours):
 
 
 def pool_picker(label, key):
-    return st.selectbox(label, POOLS, index=2, format_func=lambda value: f"{value:.2f} months", key=key)
+    return st.selectbox(label, POOLS, index=1, format_func=lambda value: f"{value:.2f} months", key=key)
 
 
 def payout_metric(label, amount, salary):
@@ -198,6 +198,7 @@ if view == "Worker Simulator":
     left, right = st.columns([1, 1.2])
     with left:
         st.subheader("Scenario inputs")
+        st.caption("Scenario estimate. Individual eligibility, proration and forfeiture are excluded.")
         team = st.radio("Department", list(TEAMS), horizontal=True,
                         format_func=lambda name: {"Production": "🏭 Production",
                                                   "QC": "📋 QC", "Store": "📦 Store"}[name])
@@ -207,8 +208,8 @@ if view == "Worker Simulator":
         salary = st.number_input("Monthly basic pay per worker (RM)", min_value=1,
                                  value=config["salary"], step=10, key=f"salary-{team}")
         if team == "Production":
-            st.caption("Default basic pay is from Aiman’s example.")
-        hours = st.number_input("Hours per converted unit", min_value=0.0,
+            st.caption("Aiman’s example uses the RM 2,050 average basic pay across all 63 workers.")
+        hours = st.number_input("Total hours per converted unit (including OT and subcontractor hours)", min_value=0.0,
                                 value=float(config["limits"][1]), step=0.1,
                                 format="%.2f", key=f"hours-{team}")
         quality = []
@@ -257,20 +258,23 @@ if view == "Worker Simulator":
         if team == "Store" and not quality:
             st.caption("Store accuracy is excluded from this scenario.")
     with st.expander("FY2026 replay per worker"):
-        historical = replay_team(team, (0.5,) * 4)
+        historical = replay_team(team, (0.35,) * 4)
         st.metric("FY2026 total per worker", money(sum(historical)))
         st.table([{"Quarter": quarter, "Payout": money(amount)}
                   for quarter, amount in zip(QUARTERS, historical)])
-        st.caption("Uses historical results and team average basic pay, with a 0.50-month "
+        st.caption("Uses historical results and the RM 2,050 average basic pay, with a 0.35-month "
                    "pool each quarter and full safety and attendance. Store accuracy is excluded.")
 else:
     st.subheader("Management View")
+    st.caption("Scenario estimates use RM 2,050 monthly basic pay per worker.")
     st.caption("Compare the same programme settings across FY2026 historical results and FY2027 simulations.")
     first, last, output = st.columns(3)
     with first:
         regular = pool_picker("Q1–Q3 pool per quarter", "regular-pool")
     with last:
         q4 = pool_picker("Q4 pool", "q4-pool")
+        if q4 > 3.5:
+            st.caption("Above the proposed Q4 cap of 3.50 months.")
     with output:
         volume = st.number_input("Forecast converted units per month", min_value=1, value=118)
     headcounts = {}
