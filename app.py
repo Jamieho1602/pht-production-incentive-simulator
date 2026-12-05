@@ -297,6 +297,7 @@ else:
     past.metric("FY2026 historical replay", money(replay_cost))
     future.metric("FY2027 forecast", money(forecast_cost))
     st.table(breakdown)
-    st.caption("Based on team average basic pay and full safety and attendance. Store accuracy is "
-               "excluded. The forecast uses 3,000 simulated years and assumes the same headcount "
-               "and payroll inputs across quarters. Operating scenarios exclude employer on-costs.")
+    st.caption("The FY2027 forecast averages payouts across 3,000 simulated scenarios. "
+               "Each scenario uses the same headcount and average basic pay in all four quarters. "
+               "Figures show incentive payouts before employer contributions such as EPF and SOCSO.")
+    st.caption("Assumes full safety and attendance rewards. Store accuracy is excluded.")
